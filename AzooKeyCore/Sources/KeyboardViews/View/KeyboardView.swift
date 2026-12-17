@@ -218,26 +218,14 @@ public struct KeyboardView<Extension: ApplicationSpecificKeyboardViewExtension>:
     @MainActor @ViewBuilder
     func keyboardView(tab: KeyboardTab.ExistentialTab) -> some View {
         switch tab {
-        case .flick_hira:
-            CustomKeyboardView<Extension>(custard: settingAppliedFlickCustard(.flickJapanese))
-        case .flick_abc:
-            CustomKeyboardView<Extension>(custard: settingAppliedFlickCustard(.flickEnglish))
-        case .flick_numbersymbols:
-            CustomKeyboardView<Extension>(custard: settingAppliedFlickCustard(.flickNumberSymbols))
-        case .qwerty_hira:
-            CustomKeyboardView<Extension>(custard: .qwertyJapanese)
-        case .qwerty_abc:
-            CustomKeyboardView<Extension>(
-                custard: standardEnglishQwertyCustard
-            )
-        case .qwerty_numbers:
-            CustomKeyboardView<Extension>(
-                custard: .qwertyNumbers(
-                    customKeys: Extension.SettingProvider.numberTabCustomKeysSetting
-                )
-            )
+        case .flick_hira, .qwerty_hira:
+            GodanSurface(initial: .kana)
+        case .flick_abc, .qwerty_abc:
+            GodanSurface(initial: .latin)
+        case .flick_numbersymbols, .qwerty_numbers:
+            GodanSurface(initial: .numbers)
         case .qwerty_symbols:
-            CustomKeyboardView<Extension>(custard: .qwertySymbols)
+            GodanSurface(initial: .symbols)
         case let .custard(custard):
             CustomKeyboardView<Extension>(custard: custard)
         case let .special(tab):

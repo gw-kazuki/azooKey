@@ -47,7 +47,7 @@ public enum KeyboardTab: Equatable {
 
         var inputStyle: InputStyle {
             switch self {
-            case .qwerty_hira:
+            case .flick_hira, .qwerty_hira:
                 return .roman2kana
             case let .custard(custard):
                 switch custard.input_style {
