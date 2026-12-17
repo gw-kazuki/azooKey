@@ -13,3 +13,9 @@ p = P('azooKey.xcodeproj/project.pbxproj')
 s = p.read_text()
 assert 'DevEn3.azooKey.keyboard' in s
 p.write_text(s.replace('DevEn3.azooKey','dev.godantrial.azooKey'))
+# Keep the reading visible and cursor-editable until conversion is requested.
+p = P('AzooKeyCore/Sources/AzooKeyUtils/KeyboardSetting/BoolKeyboardSetting.swift')
+s = p.read_text()
+before, after = s.split('public struct LiveConversionInputMode:', 1)
+p.write_text(before + 'public struct LiveConversionInputMode:' +
+             after.replace('public static let defaultValue = true', 'public static let defaultValue = false', 1))

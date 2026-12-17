@@ -1010,7 +1010,37 @@ final class InputManager {
 
         if let updateResult {
             updateResult { model in
-                model.setResults(results.mainResults)
+                // Preserve the engine's first choice and never rewrite the live composition.
+                let reading = inputData.convertTarget
+                var choices = results.mainResults
+                if !reading.isEmpty, reading.count <= 96, self.keyboardLanguage == .ja_JP {
+                    let raw = inputData.input.map { element -> String in
+                        switch element.piece {
+                        case .character(let ch): return String(ch)
+                        case .key(intention: _, input: let input, modifiers: _): return String(input)
+                        default: return ""
+                        }
+                    }.joined()
+                    func alternative(_ text: String) -> Candidate {
+                        Candidate(text: text, value: -18, composingCount: .surfaceCount(inputData.convertTargetCursorPosition), lastMid: MIDData.一般.mid, data: [])
+                    }
+                    // Suggest removal of a single stranded consonant inside kana.
+                    let letters = Array(reading)
+                    for i in letters.indices where i > 0 && i+1 < letters.count {
+                        guard "rwｒｗ".contains(letters[i]), (Character("ぁ")...Character("ん")).contains(letters[i-1]), (Character("ぁ")...Character("ん")).contains(letters[i+1]) else { continue }
+                        var fixed = letters
+                        fixed.remove(at: i)
+                        let text = String(fixed)
+                        if !choices.contains(where: { $0.text == text }) {
+                            choices.insert(alternative(text), at: min(1, choices.count))
+                        }
+                        break
+                    }
+                    for text in [reading, reading.toKatakana(), raw] where !text.isEmpty && !choices.contains(where: { $0.text == text }) {
+                        choices.append(alternative(text))
+                    }
+                }
+                model.setResults(choices)
                 model.resetSupplementaryCandidates()
             }
             if inputData.convertTarget == "えもじ", #available(iOS 26, *) {
