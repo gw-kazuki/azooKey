@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 enum GodanPage: Equatable {
@@ -27,8 +28,8 @@ struct GodanKey {
     static func grid(_ page: GodanPage, _ size: CGSize) -> [Self] {
         var result = [Self]()
         func add(_ label: String, _ x: CGFloat, _ y: Int, _ w: CGFloat = 1, _ h: CGFloat = 1) {
-            let unit = size.width / (page == .kana ? 5 : 10)
-            let row = size.height / (page == .kana ? 5 : 4)
+            let unit: CGFloat = size.width / CGFloat(page == .kana ? 5 : 10)
+            let row: CGFloat = size.height / CGFloat(page == .kana ? 5 : 4)
             let r = CGRect(x:x*unit, y:CGFloat(y)*row, width:w*unit, height:h*row)
             result.append(Self(name:label, rect:r, hints:page == .kana ? flicks[label] ?? [] : []))
         }

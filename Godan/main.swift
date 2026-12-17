@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 let size = CGSize(width:390,height:215)
 for page in [GodanPage.kana,.latin,.numbers,.symbols] {
