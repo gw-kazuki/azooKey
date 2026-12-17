@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     name: Xcode Build
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
 
     steps:
@@ -37,6 +37,8 @@ jobs:
             -derivedDataPath "$RUNNER_TEMP/Godan" CODE_SIGNING_ALLOWED=NO
           mkdir -p Payload
           ditto "$RUNNER_TEMP/Godan/Build/Products/Release-iphoneos/azooKey.app" Payload/azooKey.app
+          # The standard-converter trial has no neural weights. Never ship LFS pointers as models.
+          find Payload -name '*.gguf' -size -512c -exec rm {} +
           ditto -c -k --keepParent Payload Godan-unsigned.ipa
           python3 Godan/package.py Godan-unsigned.ipa
       - uses: actions/upload-artifact@v7
